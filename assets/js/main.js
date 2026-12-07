@@ -16,6 +16,7 @@
         initNavbarScroll();
         initScrollReveal();
         initSmoothScroll();
+        initSectionNav();
     }
 
     // ===================================================================
@@ -376,6 +377,65 @@
                 }
             });
         });
+    }
+
+    // ===================================================================
+    // 8. 首页板块导航高亮（仅首页；二级页使用静态 active）
+    // ===================================================================
+    function initSectionNav() {
+        const links = document.querySelectorAll('.nav-links a[data-nav]');
+        const sections = ['about', 'projects', 'team', 'news', 'contact']
+            .map(id => document.getElementById(id))
+            .filter(Boolean);
+        const hero = document.getElementById('hero');
+
+        if (!links.length || sections.length !== 5 || !hero) return;
+
+        let ticking = false;
+
+        function setActive(id) {
+            links.forEach(link => {
+                const on = link.dataset.nav === id;
+                link.classList.toggle('active', on);
+                if (on) {
+                    link.setAttribute('aria-current', 'location');
+                } else {
+                    link.removeAttribute('aria-current');
+                }
+            });
+        }
+
+        function update() {
+            ticking = false;
+            const vh = window.innerHeight || 1;
+            const candidates = [hero].concat(sections);
+            let best = hero;
+            let bestRatio = -1;
+
+            candidates.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                const visible = Math.max(0, Math.min(rect.bottom, vh) - Math.max(rect.top, 0));
+                const ratio = visible / vh;
+                // 占比相同则取靠后的板块，避免边界处来回抖动。
+                if (ratio >= bestRatio) {
+                    best = el;
+                    bestRatio = ratio;
+                }
+            });
+
+            // Hero 占比最高时全部保持暗色。
+            setActive(best === hero ? '' : best.id);
+        }
+
+        function onScroll() {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(update);
+        }
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        update();
     }
 
     // ===================================================================

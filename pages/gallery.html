@@ -76,33 +76,6 @@
             animation: fadeInUp 1s ease 0.4s both;
         }
 
-        /* ===== 导航栏返回主页 ===== */
-        .nav-back-link {
-            color: var(--gray-400);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .nav-back-link:hover {
-            color: var(--white);
-        }
-
-        .nav-back-link .arrow {
-            font-size: 16px;
-            transition: transform 0.3s ease;
-        }
-
-        .nav-back-link:hover .arrow {
-            transform: translateX(-5px);
-        }
-
         /* ===== 分类筛选栏 ===== */
         .filter-bar {
             position: relative;
@@ -453,11 +426,11 @@
             <span class="arrow tri tri-left" aria-hidden="true"></span> 返回主页
         </a>
         <ul class="nav-links" id="navLinks">
-            <li><a href="../index.html" class="gray-link">首页</a></li>
-            <li><a href="../index.html#about" class="gray-link">关于</a></li>
-            <li><a href="gallery.html" class="gray-link active">作品展示</a></li>
-            <li><a href="../index.html#team" class="gray-link">团队</a></li>
-            <li><a href="../index.html#contact" class="gray-link">联系</a></li>
+            <li><a href="../index.html#about">关于</a></li>
+            <li><a href="../index.html#projects" class="active" aria-current="page">作品</a></li>
+            <li><a href="../index.html#team">团队</a></li>
+            <li><a href="../index.html#news">动态</a></li>
+            <li><a href="../index.html#contact">联系</a></li>
         </ul>
         <div class="menu-toggle" id="menuToggle">
             <span></span>
@@ -629,10 +602,10 @@
     <!-- ===== Footer ===== -->
     <footer class="footer">
         <div class="footer-links">
-            <a href="../index.html">首页</a>
             <a href="../index.html#about">关于</a>
-            <a href="gallery.html">作品展示</a>
+            <a href="../index.html#projects">作品</a>
             <a href="../index.html#team">团队</a>
+            <a href="../index.html#news">动态</a>
             <a href="../index.html#contact">联系</a>
         </div>
         <p>&copy; 2026 DoubleX GameStudio. All rights reserved. | 用热爱创造游戏</p>

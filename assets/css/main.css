@@ -157,6 +157,33 @@ body {
     height: 28px;
 }
 
+.nav-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gray-300);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.3s ease;
+    white-space: nowrap;
+}
+
+.nav-back-link:hover {
+    color: var(--white);
+}
+
+.nav-back-link .arrow {
+    font-size: 16px;
+    transition: transform 0.3s ease;
+}
+
+.nav-back-link:hover .arrow {
+    transform: translateX(-5px);
+}
+
 .nav-links {
     display: flex;
     list-style: none;
@@ -164,7 +191,7 @@ body {
 }
 
 .nav-links a {
-    color: var(--white);
+    color: var(--gray-300);
     text-decoration: none;
     font-size: 14px;
     font-weight: 500;
@@ -186,26 +213,13 @@ body {
     transition: width 0.3s ease;
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.active {
     color: var(--white);
 }
 
-.nav-links a:hover::after {
-    width: 100%;
-}
-
-/* works/game-detail 页面中的导航链接稍微不同（灰色，active态白色）*/
-.nav-links a.gray-link {
-    color: var(--gray-300);
-}
-
-.nav-links a.gray-link:hover,
-.nav-links a.gray-link.active {
-    color: var(--white);
-}
-
-.nav-links a.gray-link:hover::after,
-.nav-links a.gray-link.active::after {
+.nav-links a:hover::after,
+.nav-links a.active::after {
     width: 100%;
 }
 

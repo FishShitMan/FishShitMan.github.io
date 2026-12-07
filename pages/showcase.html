@@ -33,23 +33,8 @@
         .ui-blur{position:fixed;inset:0;z-index:99;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);background:rgba(0,0,0,0.1);opacity:0;pointer-events:none;transition:opacity .4s}
         .ui-blur.on{opacity:1}
 
-        /* 导航 */
-        .navbar{position:fixed;top:0;left:0;width:100%;padding:18px 50px;z-index:30;display:flex;justify-content:space-between;align-items:center}
-        .navbar a{color:var(--gray-400);text-decoration:none;font-size:14px;font-weight:500;letter-spacing:1px;text-transform:uppercase;transition:all .3s;display:flex;align-items:center;gap:8px}
-        .navbar a:hover{color:var(--white)}
-        .navbar a .ar{font-size:16px;transition:.3s}
-        .navbar a:hover .ar{transform:translateX(-5px)}
-
-        .nav-links{display:flex;list-style:none;gap:30px}
-        .nav-links a{color:var(--gray-300);font-size:13px;padding:5px 0;position:relative}
-        .nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--white);transition:width .3s}
-        .nav-links a:hover{color:var(--white)}
-        .nav-links a:hover::after{width:100%}
-        .menu-toggle{display:none;flex-direction:column;cursor:pointer;gap:6px}
-        .menu-toggle span{width:28px;height:2px;background:var(--white);transition:all .3s}
-        .menu-toggle.active span:nth-child(1){transform:rotate(45deg)translate(6px,6px)}
-        .menu-toggle.active span:nth-child(2){opacity:0}
-        .menu-toggle.active span:nth-child(3){transform:rotate(-45deg)translate(6px,-6px)}
+        /* 导航视觉由 main.css 统一；仅保留层级，避免盖住转盘面板 */
+        .navbar{z-index:30}
 
         /* 背光 */
         .glow{position:fixed;z-index:0;left:50%;top:50%;width:500px;height:500px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.04) 0%,transparent 65%);pointer-events:none;transition:opacity .4s}
@@ -139,11 +124,6 @@
             .panel h2{font-size:26px}
         }
         @media(max-width:768px){
-            .navbar{padding:15px 25px;background:rgba(0,0,0,.75)}
-            .nav-links{display:flex;position:absolute;top:100%;left:0;width:100%;background:rgba(0,0,0,.98);flex-direction:column;padding:30px;gap:25px;border-bottom:1px solid var(--gray-700);visibility:hidden;opacity:0;transform:translateY(-10px);transition:opacity .3s,transform .3s,visibility 0s .3s}
-            .nav-links.active{visibility:visible;opacity:1;transform:translateY(0);transition:opacity .3s,transform .3s,visibility 0s 0s}
-            .menu-toggle{display:flex}
-            .navbar a{font-size:11px}
             .scene{touch-action:none;-webkit-touch-callout:none}
             /* 展开卡片：锚定 top，不随 translateY 偏移 */
             .exp-card{width:56vw;height:56vw;max-width:240px;max-height:240px;left:0;right:0;top:105px;margin:0 auto}
@@ -173,10 +153,10 @@
 <div class="ui-blur" id="uiBlur"></div>
 
 <nav class="navbar">
-    <a href="../index.html"><span class="ar tri tri-left" aria-hidden="true"></span> 返回主页</a>
+    <a href="../index.html" class="nav-back-link"><span class="arrow tri tri-left" aria-hidden="true"></span> 返回主页</a>
     <ul class="nav-links" id="nl">
         <li><a href="../index.html#about">关于</a></li>
-        <li><a href="../index.html#projects">作品</a></li>
+        <li><a href="../index.html#projects" class="active" aria-current="page">作品</a></li>
         <li><a href="../index.html#team">团队</a></li>
         <li><a href="../index.html#news">动态</a></li>
         <li><a href="../index.html#contact">联系</a></li>
