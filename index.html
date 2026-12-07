@@ -1363,6 +1363,10 @@
         // ===================================================================
         // 1. 数字动画计数器
         // ===================================================================
+        function formatNumber4(value) {
+            return String(value).replace(/\B(?=(\d{4})+(?!\d))/g, ',');
+        }
+
         const statNumbers = document.querySelectorAll('.stat-number');
 
         const counterObserver = new IntersectionObserver((entries) => {
@@ -1379,16 +1383,12 @@
                         const eased = 1 - Math.pow(1 - progress, 3);
                         const current = Math.floor(eased * target);
 
-                        if (target >= 1000) {
-                            entry.target.textContent = current.toLocaleString();
-                        } else {
-                            entry.target.textContent = current;
-                        }
+                        entry.target.textContent = formatNumber4(current);
 
                         if (progress < 1) {
                             requestAnimationFrame(updateCounter);
                         } else {
-                            entry.target.textContent = target.toLocaleString();
+                            entry.target.textContent = formatNumber4(target);
                         }
                     }
 
