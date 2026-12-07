@@ -142,19 +142,19 @@ body {
 }
 
 .logo {
+    display: inline-flex;
+    align-items: center;
+    color: var(--white);
     font-size: 28px;
     font-weight: 900;
     letter-spacing: 3px;
-    text-transform: uppercase;
-    color: var(--white);
     text-decoration: none;
 }
 
-.logo .highlight-x {
-    color: var(--gray-100);
-    font-size: 34px;
-    font-weight: 900;
-    text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+.logo img {
+    display: block;
+    width: auto;
+    height: 28px;
 }
 
 .nav-links {
@@ -388,6 +388,10 @@ body {
     .navbar {
         padding: 15px 25px;
         background: rgba(0, 0, 0, 0.75);
+    }
+
+    .logo img {
+        height: 24px;
     }
 
     .nav-links {

@@ -23,15 +23,6 @@
     <meta name="twitter:image" content="https://doublex.top/og-image.jpg">
     <link rel="stylesheet" href="assets/css/main.css">
     <style>
-        /* ===== 字体 ===== */
-        @font-face {
-            font-family: 'Black Ops One';
-            src: url('assets/fonts/BlackOpsOne.ttf') format('truetype');
-            font-weight: 400;
-            font-style: normal;
-            font-display: swap;
-        }
-
         /* ===== HERO 区域 - 左对齐 ===== */
         .hero {
             min-height: 100vh;
@@ -74,32 +65,76 @@
         }
 
         .hero-title .word-double {
-            -webkit-text-stroke: 2px var(--white);
-            color: transparent;
+            display: block;
+            width: auto;
+            height: 80px;
         }
 
         .hero-title .word-x {
-            font-size: 140px;
             position: relative;
             display: inline-block;
-            margin-left: 5px;
-            letter-spacing: 5px;
-            font-family: 'Black Ops One', 'Impact', 'Arial Black', sans-serif;
-            font-weight: 400;
-            background: linear-gradient(135deg, #ff0066, #00ccff, #ff6600, #6600ff);
-            background-size: 400% 400%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: xGradientFlow 4s ease infinite;
+            width: 168px;
+            height: 112px;
+            margin-left: 6px;
         }
 
-        @keyframes xGradientFlow {
-            0% { background-position: 0% 50%; }
-            25% { background-position: 100% 0%; }
-            50% { background-position: 100% 100%; }
-            75% { background-position: 0% 100%; }
-            100% { background-position: 0% 50%; }
+        .hero-title .x-icon {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .hero-title .x-gradient {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1;
+            display: block;
+            --x-mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAAEACAYAAAC6d6FnAAAE8klEQVR42u3dwVVFRxBDwTvkn/Nnw4IAWHDUVSHgedZpyYb3+Xw+wY/33vNT2OV757cvPwIAAQCAAABg3dMRYhNI58/J79kFAJAKCAABAEDXNoB0iNgE0vlz4Xt1AQCkAgJAAADQ9Q0gHSM2gXT+LH6PLgCAVEAACAAAsgGkg8QmkM6fve/NBQCQCggAAQBANoB0lNgE0vmz9z25AABSAQEgAADIBpAOE5tAOn/2vhcXAEAqIAAEAADZANJxYhPwPTD4PbgAAFIBASAAAMgGkA4Um4D3zuB7dwEApAICQAAAkA0gHSk2Ae+ZwffsAgBIBQSAAAAgG0A6VHSo3iuD79UFAJAKCAABAEA2gHSs6Fi9Rwb/vxUXAEAqIAAEAADZALIJoIP13hj8XVUuAIBUQAAIAACyAWQT4GxH6z2x/DerXQAAqYAAEAAAZAPIJoAO13vyXlwAAAgAAAQAANkAsglgE0Dn7wIAQAAAIAAAyAaQTQCbADp/FwAAAgAAAQBANoBsAtgE0Pm7AAAQAAAIAACyAWQTwCbgn5d/x7kAABAAAAgAgGwApMPFJqDzdwEAIAAAEAAAZAMgHS42AZ2/CwAAAQCAAAAgG0A2AXTU3pPO3wUAgAAAQAAAkA0gmwA6bO9J5+8CAEAAACAAAMgGkE0Am4CfBy4AAAQAAAIAgGwA2QSwCej8cQEACAAABAAA2QDIJoBNQOfvAgBAAAAgAADIBkA2AWwCOn8XAAACAAABAEA2ALIJMLkJ6PxdAAAIAAAEAADZAMgmwMImoPN3AQAgAAAQAABkAyCbAAubgM7fBQCAAABAAACQDYBsAixuArgAABAAAAgAALIBkE0AmwAuAAAEAAACAIBsAGQTwCaACwAAAQCAAAAgGwDZBLAJ4AIAQAAAIAAAyAbQ9Q7/r/8mLDYBPwUXAAACAAABAEA2APqP/92+TQCbAC4AAAEAgAAAIBsAXfhdPTYBbAIuAAAEAAACAIBsAHTh9/PbBLAJuAAAEAAACAAAsgHQhb/JaxPAJuACAEAAACAAAMgGQBc6cpsANgEXAAACAAABAEA2ALrQgdsEsAm4AAAQAAAIAACyAaTz1+H6eWETcAEAIAAAEAAAZANI56/D9fPEJuACAEAAACAAAMgGkM7fJoD3hAsAAAEAgAAAIBtAOmibAN4TLgAAAQCAAAAgG0A6fx2zTQCbgAsAAAEAgAAAIBtAOn9sAtgEXAAACAAABAAA2QDS+WMTwCbgAgBAAAAgAADIBpDOH5sANgEXAAACAAABAEA2gHS8OlzvBZuACwAAAQCAAADIBpDOHx2u98S9TcAFAJAKCAABAEA2gHT+6Gi9NwY3ARcAQCogAAQAANkA0vmjg/UeGdwEXAAAqYAAEAAAZANI54+O1Xtl8L26AABSAQEgAADIBpAOFR2q98zge3YBAKQCAkAAAJANIB0pOn/vncH37gIASAUEgAAAIBtAOlB0/r4HBr8HFwBAKiAABAAA2QDScaLzzybA3vfiAgBIBQSAAAAgG0A6THT+2QTY+55cAACpgAAQAABkA0hHic4/mwB735sLACAVEAACAIBsAOkg0flnE2Dve3QBAKQCAkAAAND1DUDHiM4/mwCT36sLACAVEAACAICubQA6RHT+2QQ48T27AABSAQEgAABY93SE6PyzCeACAEAAACAAAFj0DW9r8chdh3yiAAAAAElFTkSuQmCC");
+            --x-c1: #FF7F00;
+            --x-c2: #FF4500;
+            background-image: linear-gradient(to bottom right, var(--x-c1), var(--x-c2));
+            -webkit-mask-image: var(--x-mask);
+            -webkit-mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            -webkit-mask-size: contain;
+            mask-image: var(--x-mask);
+            mask-repeat: no-repeat;
+            mask-position: center;
+            mask-size: contain;
+            animation: xColorCycle 9s linear infinite;
+            pointer-events: none;
+        }
+
+        @supports not ((mask-image: url('assets/icons/X.png')) or (-webkit-mask-image: url('assets/icons/X.png'))) {
+            .hero-title .x-gradient {
+                display: none;
+            }
+        }
+
+        @property --x-c1 {
+            syntax: '<color>';
+            inherits: false;
+            initial-value: #FF7F00;
+        }
+
+        @property --x-c2 {
+            syntax: '<color>';
+            inherits: false;
+            initial-value: #FF4500;
+        }
+
+        @keyframes xColorCycle {
+            0%, 5.556% { --x-c1: #FF7F00; --x-c2: #FF4500; }
+            16.667%, 22.222% { --x-c1: #FF4500; --x-c2: #8B00FF; }
+            33.333%, 38.889% { --x-c1: #8B00FF; --x-c2: #FF1493; }
+            50%, 55.556% { --x-c1: #FF1493; --x-c2: #00BFFF; }
+            66.667%, 72.222% { --x-c1: #00BFFF; --x-c2: #00FF7F; }
+            83.333%, 88.889% { --x-c1: #00FF7F; --x-c2: #FF7F00; }
+            100% { --x-c1: #FF7F00; --x-c2: #FF4500; }
         }
 
         .hero-title .word-studio {
@@ -812,8 +847,13 @@
                 flex-wrap: wrap;
             }
 
+            .hero-title .word-double {
+                height: 48px;
+            }
+
             .hero-title .word-x {
-                font-size: 80px;
+                width: 96px;
+                height: 64px;
             }
 
             .hero-title .word-studio {
@@ -860,9 +900,14 @@
                 margin-bottom: 12px;
             }
 
+            .hero-title .word-double {
+                height: 54px;
+            }
+
             .hero-title .word-x {
-                font-size: 86px;
-                margin-left: 3px;
+                width: 109px;
+                height: 73px;
+                margin-left: 6px;
             }
 
             .hero-title .word-studio {
@@ -962,13 +1007,14 @@
                 margin-bottom: 8px;
             }
 
-            .hero-title .word-x {
-                font-size: 60px;
-                margin-left: 2px;
+            .hero-title .word-double {
+                height: 36px;
             }
 
-            .hero-title .word-double {
-                -webkit-text-stroke: 1px var(--white);
+            .hero-title .word-x {
+                width: 72px;
+                height: 48px;
+                margin-left: 4px;
             }
 
             .hero-title .word-studio {
@@ -1002,6 +1048,18 @@
                 min-width: auto;
                 padding: 15px 10px;
                 flex: 0 0 auto;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .hero-title .word-double {
+                height: 31px;
+            }
+
+            .hero-title .word-x {
+                width: 60px;
+                height: 41px;
+                margin-left: 2px;
             }
         }
 
@@ -1048,7 +1106,7 @@
 
     <!-- ===== 导航栏 ===== -->
     <nav class="navbar" id="navbar">
-        <a href="#" class="logo">Double<span class="highlight-x">X</span></a>
+        <a href="#" class="logo"><img src="assets/icons/DOUBLEX_Logo.png" alt="DoubleX GameStudio" width="1532" height="256" decoding="async"></a>
         <ul class="nav-links" id="navLinks">
             <li><a href="#about">关于</a></li>
             <li><a href="#projects">作品</a></li>
@@ -1067,8 +1125,11 @@
     <section class="hero" id="hero">
         <div class="hero-badge">✦ 独立游戏工作室</div>
         <h1 class="hero-title">
-            <span class="word-double">DOUBLE</span>
-            <span class="word-x">X</span>
+            <img class="word-double" src="assets/icons/DOUBLE_Logo_hollow_outside.png" alt="DOUBLE" width="1148" height="200" decoding="async">
+            <span class="word-x" role="img" aria-label="X">
+                <img class="x-icon" src="assets/icons/X.png" alt="" aria-hidden="true" width="384" height="256" decoding="async">
+                <span class="x-gradient" aria-hidden="true"></span>
+            </span>
         </h1>
         <p class="hero-tagline">✦ 创造 · 探索 · 突破 ✦</p>
         <div class="hero-cta">
