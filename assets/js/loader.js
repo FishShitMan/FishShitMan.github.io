@@ -184,7 +184,7 @@
     cardTag: '暂无 · 暂无',
     cardBtn: '即将推出',
     comingBtn: '敬请期待',
-    newsTitle: '🎮 更多动态即将公布',
+    newsTitle: '更多动态即将公布',
     newsBody: '开发进展正在整理中，敬请期待。'
   };
 
@@ -374,6 +374,9 @@
     members.forEach(function (m, i) {
       var href = m.link || '';
       var delay = i ? ' style="transition-delay: ' + (0.05 * i).toFixed(2) + 's;"' : '';
+      var avatar = m.avatarImage
+        ? '<img src="' + esc(local(m.avatarImage)) + '" alt="' + esc(m.name || '团队成员') + '" width="256" height="256" loading="lazy" decoding="async">'
+        : esc(m.avatar || '✦');
       // reveal 落在 <a> 上，.team-card 作为内层视觉载体，两者 transform 不互相覆盖
       html += '<a class="team-card-link reveal"' + delay
         + (href
@@ -382,7 +385,7 @@
           : '')
         + '>'
         + '<div class="team-card">'
-        + '<div class="team-avatar">' + esc(m.avatar || '✦') + '</div>'
+        + '<div class="team-avatar">' + avatar + '</div>'
         + '<h3>' + esc(m.name || '') + '</h3>'
         + '<div class="role">' + esc(m.role || '') + '</div>'
         + '<p>' + esc(m.desc || '') + '</p>'

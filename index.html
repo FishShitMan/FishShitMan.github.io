@@ -21,7 +21,7 @@
     <meta name="twitter:title" content="DoubleX GameStudio | 游戏开发工作室">
     <meta name="twitter:description" content="专注像素风格与硬核玩法的独立游戏工作室：《几何》《养鱼大亨》，另有《螺旋塔》《异种》开发中。">
     <meta name="twitter:image" content="https://doublex.top/og-image.jpg">
-    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261207-nav">
     <style>
         /* ===== HERO 区域 - 左对齐 ===== */
         .hero {
@@ -278,7 +278,8 @@
 
         /* ===== ABOUT 区域 ===== */
         .about {
-            background: var(--gray-800);
+            /* 20% 透明（80% 不透明），粒子隐约透出 */
+            background: rgba(13, 13, 13, 0.8);
         }
 
         .about-content {
@@ -340,7 +341,8 @@
 
         /* ===== PROJECTS 区域 ===== */
         .projects {
-            background: var(--black);
+            /* 20% 透明（80% 不透明），粒子隐约透出 */
+            background: rgba(0, 0, 0, 0.8);
         }
 
         /* 按钮区：横向并排，空间不足时整块换行（不再从字间折断）*/
@@ -520,7 +522,8 @@
 
         /* ===== TEAM 区域 ===== */
         .team {
-            background: var(--gray-800);
+            /* 20% 透明（80% 不透明），粒子隐约透出 */
+            background: rgba(13, 13, 13, 0.8);
         }
 
         .team-grid {
@@ -591,7 +594,15 @@
             align-items: center;
             justify-content: center;
             font-size: 40px;
+            overflow: hidden;
             transition: all 0.4s ease;
+        }
+
+        .team-avatar img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .team-card-link:hover .team-avatar {
@@ -620,7 +631,8 @@
 
         /* ===== NEWS / BLOG 区域 ===== */
         .news {
-            background: var(--black);
+            /* 20% 透明（80% 不透明），粒子隐约透出 */
+            background: rgba(0, 0, 0, 0.8);
         }
 
         .news-timeline-wrap {
@@ -714,7 +726,8 @@
 
         /* ===== CONTACT 区域 ===== */
         .contact {
-            background: var(--gray-800);
+            /* 20% 透明（80% 不透明），粒子隐约透出 */
+            background: rgba(13, 13, 13, 0.8);
         }
 
         .contact-container {
@@ -1131,9 +1144,9 @@
                 <span class="x-gradient" aria-hidden="true"></span>
             </span>
         </h1>
-        <p class="hero-tagline">✦ 创造 · 探索 · 突破 ✦</p>
+        <p class="hero-tagline">✦ 幻想 · 创作 · 实现 ✦</p>
         <div class="hero-cta">
-            <a href="#projects" class="btn btn-primary">查看作品</a>
+            <a href="#projects" class="btn btn-primary">游戏作品</a>
             <a href="#contact" class="btn btn-outline">联系我们</a>
         </div>
         <div class="scroll-indicator">
@@ -1154,8 +1167,8 @@
             <div class="about-text reveal-left">
                 <h3>用代码编织梦想</h3>
                 <p>
-                    DoubleX GameStudio 成立于2024年，是一支充满激情与创造力的独立游戏开发团队。
-                    我们相信每一行代码都蕴含着无限可能，每一个像素都承载着独特的故事。
+                    DoubleX GameStudio 成立于2024年，是一支充满激情与创造力的独立游戏双人开发团队。
+                    我们相信每一行代码都蕴含着无限可能，每一颗像素都承载着独特故事。
                 </p>
                 <p>
                     从概念设计到最终发布，我们专注于打造令人难忘的游戏体验。
@@ -1171,12 +1184,12 @@
                     <span class="stat-label">团队成员</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-number" data-target="4">0</span>
+                    <span class="stat-number" data-target="6">0</span>
                     <span class="stat-label">游戏作品</span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-number" data-target="9810">0</span>
-                    <span class="stat-label">全球玩家</span>
+                    <span class="stat-number" data-target="2024">0</span>
+                    <span class="stat-label">成立时间</span>
                 </div>
             </div>
         </div>
@@ -1241,7 +1254,7 @@
                  下面是 HTML 内置默认内容：数据不可用时卡片与链接照常可用。 -->
             <a class="team-card-link reveal" href="https://github.com/toybox250" target="_blank" rel="noopener noreferrer" aria-label="PencilboX 的个人主页">
                 <div class="team-card">
-                    <div class="team-avatar">🧑‍💻</div>
+                    <div class="team-avatar"><img src="assets/images/team/pencilbox.png" alt="PencilboX" width="256" height="256" loading="lazy" decoding="async"></div>
                     <h3>PencilboX</h3>
                     <div class="role">主程</div>
                     <p>全栈游戏开发者，6年游戏开发经验，热爱技术与创新。</p>
@@ -1249,7 +1262,7 @@
             </a>
             <a class="team-card-link reveal" style="transition-delay: 0.05s;" href="https://github.com/FishShitMan" target="_blank" rel="noopener noreferrer" aria-label="X 的个人主页">
                 <div class="team-card">
-                    <div class="team-avatar">🎨</div>
+                    <div class="team-avatar"><img src="assets/images/team/fishshitman.webp" alt="X" width="256" height="256" loading="lazy" decoding="async"></div>
                     <h3>X</h3>
                     <div class="role">主美 · 概念设计</div>
                     <p>资深游戏美术师，擅长风格化视觉与氛围营造。</p>
@@ -1268,7 +1281,7 @@
                      下面是 HTML 内置默认条目：数据不可用时页面照常显示。 -->
                 <div class="news-item reveal-left">
                     <div class="news-date">—</div>
-                    <h3>🎮 更多动态即将公布</h3>
+                    <h3>更多动态即将公布</h3>
                     <p>开发进展正在整理中，敬请期待。</p>
                 </div>
 
@@ -1342,8 +1355,8 @@
     <button class="back-to-top" id="backToTop" title="回到顶部"><span class="tri tri-up" aria-hidden="true"></span></button>
 
     <!-- ===== 公共脚本 ===== -->
-    <script src="assets/js/loader.js"></script>
-    <script src="assets/js/main.js"></script>
+    <script src="assets/js/loader.js?v=20261207-team"></script>
+    <script src="assets/js/main.js?v=20261207-nav"></script>
 
     <!-- ===== 页面独有脚本 ===== -->
     <script>
