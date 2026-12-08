@@ -21,7 +21,7 @@
     <meta name="twitter:title" content="DoubleX GameStudio | 游戏开发工作室">
     <meta name="twitter:description" content="专注像素风格与硬核玩法的独立游戏工作室：《几何》《养鱼大亨》，另有《螺旋塔》《异种》开发中。">
     <meta name="twitter:image" content="https://doublex.top/og-image.jpg">
-    <link rel="stylesheet" href="assets/css/main.css?v=20261207-nav">
+    <link rel="stylesheet" href="assets/css/main.css?v=20261208-particle">
     <style>
         /* ===== HERO 区域 - 左对齐 ===== */
         .hero {
@@ -782,7 +782,22 @@
         }
 
         .contact-link .icon {
-            font-size: 32px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .contact-link .icon img {
+            display: block;
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+
+        .contact-link.disabled .icon {
+            opacity: 0.45;
         }
 
         .contact-link span {
@@ -1180,16 +1195,16 @@
             </div>
             <div class="about-stats reveal-right">
                 <div class="stat-item">
+                    <span class="stat-number" data-target="2024">0</span>
+                    <span class="stat-label">成立时间</span>
+                </div>
+                <div class="stat-item">
                     <span class="stat-number" data-target="2">0</span>
                     <span class="stat-label">团队成员</span>
                 </div>
                 <div class="stat-item">
                     <span class="stat-number" data-target="6">0</span>
                     <span class="stat-label">游戏作品</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-number" data-target="2024">0</span>
-                    <span class="stat-label">成立时间</span>
                 </div>
             </div>
         </div>
@@ -1304,20 +1319,20 @@
             </p>
             <div class="contact-links reveal">
                 <a href="https://space.bilibili.com/3706973610576816" class="contact-link" target="_blank" rel="noopener">
-                    <span class="icon">▶️</span>
+                    <span class="icon"><img src="assets/icons/contact/bilibili.png" alt="" width="32" height="32" loading="lazy" decoding="async"></span>
                     <span>Bilibili</span>
                 </a>
                 <a href="https://ifdian.net/a/dxgamestudio" class="contact-link" target="_blank" rel="noopener">
-                    <span class="icon">❤️</span>
+                    <span class="icon"><img src="assets/icons/contact/ifadian.png" alt="" width="32" height="32" loading="lazy" decoding="async"></span>
                     <span>爱发电</span>
                 </a>
                 <a href="https://github.com/FishShitMan" class="contact-link" target="_blank" rel="noopener">
-                    <span class="icon">💻</span>
+                    <span class="icon"><img src="assets/icons/contact/github.png" alt="" width="32" height="32" loading="lazy" decoding="async"></span>
                     <span>GitHub</span>
                 </a>
                 <!-- Twitter / X：暂无跳转内容，先以不可点状态占位。开通后填入 https://x.com/账号 并删除 disabled 类与 aria-disabled -->
                 <a class="contact-link disabled" id="twitterLink" aria-disabled="true" title="Twitter / X 尚未开通">
-                    <span class="icon">🐦</span>
+                    <span class="icon"><img src="assets/icons/contact/twitter.png" alt="" width="32" height="32" loading="lazy" decoding="async"></span>
                     <span>Twitter / X</span>
                 </a>
             </div>
@@ -1356,7 +1371,7 @@
 
     <!-- ===== 公共脚本 ===== -->
     <script src="assets/js/loader.js?v=20261207-team"></script>
-    <script src="assets/js/main.js?v=20261207-nav"></script>
+    <script src="assets/js/main.js?v=20261208-cursor"></script>
 
     <!-- ===== 页面独有脚本 ===== -->
     <script>

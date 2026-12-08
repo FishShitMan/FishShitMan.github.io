@@ -237,6 +237,28 @@
             scheduleIdleFade();
         });
 
+        /* 空闲淡出后，不移动鼠标直接点击也要重新唤醒光标。
+           隐藏状态下把圆环直接放到点击位置，避免从旧位置飞过来。 */
+        document.addEventListener('pointerdown', (e) => {
+            const wasHidden = !cursorDot.classList.contains('is-visible');
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            if (!appeared || wasHidden) {
+                appeared = true;
+                ringX = mouseX;
+                ringY = mouseY;
+            }
+
+            cursorDot.style.left = mouseX + 'px';
+            cursorDot.style.top = mouseY + 'px';
+            cursorRing.style.left = ringX + 'px';
+            cursorRing.style.top = ringY + 'px';
+
+            setIdle(true);
+            scheduleIdleFade();
+        });
+
         /* 帧率无关的缓动：原先每帧固定收敛 0.35，高刷屏上会明显更"黏"。
            k = 1 - (1 - 0.35)^dt，dt 以 60Hz 一帧为单位。 */
         let lastCursorTs = 0;
