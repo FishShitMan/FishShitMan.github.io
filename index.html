@@ -910,6 +910,11 @@
             }
 
             .hero {
+                min-height: 100vh;
+                min-height: 100svh;
+                justify-content: flex-start;
+                padding-top: clamp(190px, 32svh, 280px);
+                padding-bottom: 70px;
                 padding-left: 25px;
                 padding-right: 25px;
                 align-items: center;
@@ -1093,8 +1098,9 @@
 
         /* ===== 移动端：时间轴占据左侧，文字被推得过右；补右侧安全区平衡重心 ===== */
         @media (max-width: 768px) {
+            .news { min-height: auto; padding-bottom: 40px; }
             .news-timeline-wrap { padding-right: 18px; }
-            .news-timeline { padding-right: 4px; }
+            .news-timeline { max-height: 600px; padding-right: 4px; }
             .news-timeline::before { left: 7px; }
             .news-item { padding-left: 30px; }
             .news-item::before { left: 1px; }
@@ -1303,7 +1309,7 @@
             </div>
         </div>
 
-        <div class="news-more reveal" style="text-align: center; margin-top: 30px;">
+        <div class="news-more reveal" style="text-align: center; margin-top: 20px;">
             <a href="pages/news.html" class="btn btn-outline">更多动态</a>
         </div>
     </section>
