@@ -70,8 +70,17 @@
         }
 
         /* 3D */
-        .scene{position:fixed;inset:0;z-index:3;perspective:1800px;display:flex;align-items:center;justify-content:center;transition:transform .4s;pointer-events:none}
+        .scene{position:fixed;inset:0;z-index:3;perspective:1800px;display:flex;align-items:center;justify-content:center;transition:transform .4s;pointer-events:none;opacity:0;translate:0 64px}
+        .scene.is-in{animation:sceneRise .9s cubic-bezier(.22,.8,.3,1) both}
+        @keyframes sceneRise{
+            from{opacity:0;translate:0 64px}
+            to{opacity:1;translate:0 0}
+        }
         .scene.blur{transform:scale(.88)}
+        @media(prefers-reduced-motion:reduce){
+            .scene{opacity:1;translate:none}
+            .scene.is-in{animation:none}
+        }
         .stage{position:relative;width:0;height:0;margin:0 auto;transform-style:preserve-3d;transform:rotateX(-15deg)rotateY(0deg);transition:transform .5s cubic-bezier(.25,.8,.25,1);pointer-events:none}
 
         /* 卡片（尺寸由 JS 动态计算注入）
@@ -228,7 +237,12 @@ function buildCards(){
  rd(false);
 }
 
-DX.onReady(function(){D=DX.buildCarousel();buildCards();if(DX.applyVisible)DX.applyVisible();});
+DX.onReady(function(){
+  D=DX.buildCarousel();
+  buildCards();
+  if(DX.applyVisible)DX.applyVisible();
+  requestAnimationFrame(function(){E.classList.add('is-in');});
+});
 
 
 function gHL(){
