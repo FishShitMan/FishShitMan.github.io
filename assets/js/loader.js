@@ -353,7 +353,7 @@
         t: (g && g.title) || s.title || ('作品 #' + (i + 1)),
         s: (g && g.subtitle) || s.subtitle || '敬请期待',
         e: (g && g.emoji) || s.icon || '✦',
-        i: cov ? media(mkey(gameKey, 'cover', cov.file)) : '',
+        i: s.carouselImage ? url(s.carouselImage) : (cov ? media(mkey(gameKey, 'cover', cov.file)) : ''),
         w: '',
         b: (g && g.badge) || s.badge || '✦ 开发中',
         d: (g && g.desc) || s.desc || EMPTY.cardSubtitle,

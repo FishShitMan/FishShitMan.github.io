@@ -312,30 +312,27 @@
             margin-top: 6px;
         }
 
-        /* 静止态：透明底 + 白 X，与全局 .btn-outline 一致 */
+        /* 静止态：无边框透明热区 + 白 X */
         .lightbox .lightbox-close {
             position: absolute;
             top: 30px;
-            right: 40px;
+            right: calc(40px + (104px - 50px) / 2);
             width: 50px;
             height: 50px;
             background: transparent;
-            border: 2px solid var(--white);
+            border: 0;
             color: var(--white);
             font-size: 24px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: color 0.3s ease;
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 20001;
         }
 
-        /* hover：反转为纯色填充 + 图标反色（与 .btn-outline:hover 同向） */
         .lightbox .lightbox-close:hover {
-            background: var(--white);
-            border-color: var(--white);
-            color: var(--black);
+            color: var(--gray-300);
         }
 
         .lightbox .lightbox-close .close-icon {
@@ -343,6 +340,69 @@
             font-weight: 600;
             line-height: 1;
             color: inherit;
+        }
+
+        /* 灯箱左右切换：无边框透明热区，CSS 双线箭头，原始尺寸的 200% */
+        .lightbox .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 104px;
+            height: 104px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: 0;
+            color: var(--white);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            z-index: 20001;
+        }
+
+        .lightbox .lightbox-prev {
+            left: 40px;
+        }
+
+        .lightbox .lightbox-next {
+            right: 40px;
+        }
+
+        .lightbox .lightbox-prev:hover {
+            transform: translateY(-50%) translateX(-6px);
+        }
+
+        .lightbox .lightbox-next:hover {
+            transform: translateY(-50%) translateX(6px);
+        }
+
+        .lightbox .lightbox-nav:focus-visible {
+            outline: 2px solid var(--white);
+            outline-offset: 3px;
+        }
+
+        .lightbox .lightbox-nav .nav-icon {
+            display: block;
+            width: 16px;
+            height: 16px;
+            border-right: 3px solid currentColor;
+            border-bottom: 3px solid currentColor;
+            transform: rotate(-45deg);
+        }
+
+        .lightbox .lightbox-prev .nav-icon {
+            border-right: 0;
+            border-left: 3px solid currentColor;
+            transform: rotate(45deg);
+        }
+
+        .lightbox .lightbox-info .lightbox-counter {
+            color: var(--gray-500);
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin-top: 8px;
+            font-variant-numeric: tabular-nums;
         }
 
         /* ===== 响应式 ===== */
@@ -381,9 +441,22 @@
 
             .lightbox .lightbox-close {
                 top: 15px;
-                right: 15px;
+                right: calc(15px + (80px - 40px) / 2);
                 width: 40px;
                 height: 40px;
+            }
+
+            .lightbox .lightbox-nav {
+                width: 80px;
+                height: 80px;
+            }
+
+            .lightbox .lightbox-prev {
+                left: 15px;
+            }
+
+            .lightbox .lightbox-next {
+                right: 15px;
             }
 
             /* 小屏灯箱不要固定最小尺寸，避免超出视口 */
@@ -586,8 +659,14 @@
 
     <!-- ===== 灯箱弹窗 ===== -->
     <div class="lightbox" id="lightbox">
-        <button class="lightbox-close" id="lightboxClose">
+        <button class="lightbox-close" id="lightboxClose" type="button">
             <span class="close-icon">✕</span>
+        </button>
+        <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="上一张">
+            <span class="nav-icon" aria-hidden="true"></span>
+        </button>
+        <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="下一张">
+            <span class="nav-icon" aria-hidden="true"></span>
         </button>
         <div class="lightbox-content">
             <div class="item-image" id="lightboxImage" style="min-width: 400px; min-height: 300px; display: flex; align-items: center; justify-content: center; font-size: 80px;">
@@ -595,6 +674,7 @@
             <div class="lightbox-info">
                 <h3 id="lightboxTitle"></h3>
                 <p id="lightboxDesc"></p>
+                <p class="lightbox-counter" id="lightboxCounter" aria-live="polite"></p>
             </div>
         </div>
     </div>
@@ -615,7 +695,7 @@
     <button class="back-to-top" id="backToTop" title="回到顶部"><span class="tri tri-up" aria-hidden="true"></span></button>
 
     <!-- ===== 公共脚本 ===== -->
-    <script src="../assets/js/loader.js?v=20261207-team"></script>
+    <script src="../assets/js/loader.js?v=20261225-geometry"></script>
     <script src="../assets/js/main.js?v=20261208-cursor"></script>
 
     <!-- ===== 页面独有脚本 ===== -->
@@ -723,37 +803,104 @@
         const lightboxImage = document.getElementById('lightboxImage');
         const lightboxTitle = document.getElementById('lightboxTitle');
         const lightboxDesc = document.getElementById('lightboxDesc');
+        const lightboxCounter = document.getElementById('lightboxCounter');
         const lightboxClose = document.getElementById('lightboxClose');
+        const lightboxPrev = document.getElementById('lightboxPrev');
+        const lightboxNext = document.getElementById('lightboxNext');
+
+        let lightboxIndex = -1;
+        let lightboxVisible = [];
+
+        function visibleGalleryIndices() {
+            const out = [];
+            document.querySelectorAll('.gallery-item').forEach(function (item) {
+                if (item.style.display === 'none') return;
+                const index = parseInt(item.dataset.index, 10);
+                const entry = galleryItems[index];
+                if (!isNaN(index) && entry && entry.image) out.push(index);
+            });
+            return out;
+        }
+
+        function preloadLightbox(index) {
+            const item = galleryItems[index];
+            if (item && item.image) {
+                const img = new Image();
+                img.src = item.image;
+            }
+        }
+
+        function renderLightbox(index) {
+            const item = galleryItems[index];
+            if (!item) return;
+
+            lightboxIndex = index;
+            // 用 <picture> 输出，浏览器不支持 WebP 时自动回退到 JPEG/PNG
+            const source = item.webp ? `<source srcset="${item.webp}" type="image/webp">` : '';
+            lightboxImage.innerHTML = `<picture>${source}<img src="${item.image}" alt="${item.title}" style="max-width:100%; max-height:80vh; display:block; border:1px solid var(--gray-600); background:var(--gray-800);"></picture>`;
+            lightboxTitle.textContent = item.title;
+            lightboxDesc.textContent = item.desc || '';
+
+            const pos = lightboxVisible.indexOf(index);
+            lightboxCounter.textContent = (pos + 1) + ' / ' + lightboxVisible.length;
+
+            if (lightboxVisible.length > 1 && pos >= 0) {
+                preloadLightbox(lightboxVisible[(pos + 1) % lightboxVisible.length]);
+                preloadLightbox(lightboxVisible[(pos - 1 + lightboxVisible.length) % lightboxVisible.length]);
+            }
+        }
+
+        function stepLightbox(delta) {
+            if (!lightbox.classList.contains('open') || !lightboxVisible.length) return;
+            let pos = lightboxVisible.indexOf(lightboxIndex);
+            if (pos < 0) pos = 0;
+            pos = (pos + delta + lightboxVisible.length) % lightboxVisible.length;
+            renderLightbox(lightboxVisible[pos]);
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('open');
+        }
 
         document.querySelectorAll('.view-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const index = parseInt(btn.dataset.index);
+                const index = parseInt(btn.dataset.index, 10);
                 const item = galleryItems[index];
                 if (!item) return;
 
-                // 用 <picture> 输出，浏览器不支持 WebP 时自动回退到 JPEG/PNG
-                const source = item.webp ? `<source srcset="${item.webp}" type="image/webp">` : '';
-                lightboxImage.innerHTML = `<picture>${source}<img src="${item.image}" alt="${item.title}" style="max-width:100%; max-height:80vh; display:block; border:1px solid var(--gray-600); background:var(--gray-800);"></picture>`;
-                lightboxTitle.textContent = item.title;
-                lightboxDesc.textContent = item.desc;
+                lightboxVisible = visibleGalleryIndices();
+                if (lightboxVisible.indexOf(index) === -1) {
+                    lightboxVisible = [index];
+                }
+                renderLightbox(index);
                 lightbox.classList.add('open');
             });
         });
 
-        lightboxClose.addEventListener('click', () => {
-            lightbox.classList.remove('open');
+        lightboxClose.addEventListener('click', closeLightbox);
+        lightboxPrev.addEventListener('click', (e) => {
+            e.stopPropagation();
+            stepLightbox(-1);
+        });
+        lightboxNext.addEventListener('click', (e) => {
+            e.stopPropagation();
+            stepLightbox(1);
         });
 
         lightbox.addEventListener('click', (e) => {
-            if (e.target === lightbox) {
-                lightbox.classList.remove('open');
-            }
+            if (e.target === lightbox) closeLightbox();
         });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && lightbox.classList.contains('open')) {
-                lightbox.classList.remove('open');
+            if (!lightbox.classList.contains('open')) return;
+            if (e.key === 'Escape') {
+                closeLightbox();
+                return;
+            }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                stepLightbox(e.key === 'ArrowLeft' ? -1 : 1);
             }
         });
             });
