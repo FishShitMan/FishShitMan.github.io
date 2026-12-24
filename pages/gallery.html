@@ -262,6 +262,10 @@
         }
 
         /* ===== 灯箱/Lightbox ===== */
+        html.lightbox-open {
+            overflow: hidden;
+        }
+
         .lightbox {
             position: fixed;
             inset: 0;
@@ -273,6 +277,7 @@
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.4s ease;
+            overscroll-behavior: contain;
         }
 
         .lightbox.open {
@@ -292,6 +297,29 @@
             display: block;
             border: 1px solid var(--gray-600);
             background: var(--gray-800);
+        }
+
+        /* 灯箱大图统一 16:9 遮罩，超出部分隐藏 */
+        .lightbox .lightbox-frame {
+            width: min(85vw, calc(80vh * 16 / 9));
+            max-width: 100%;
+            aspect-ratio: 16 / 9;
+            margin: 0 auto;
+            overflow: hidden;
+            border: 1px solid var(--gray-600);
+            background: var(--gray-800);
+        }
+
+        .lightbox .lightbox-frame picture,
+        .lightbox .lightbox-frame img {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .lightbox .lightbox-frame img {
+            object-fit: cover;
+            object-position: center;
         }
 
         .lightbox .lightbox-info {
@@ -403,6 +431,42 @@
             letter-spacing: 2px;
             margin-top: 8px;
             font-variant-numeric: tabular-nums;
+        }
+
+        .lightbox .lightbox-info .lightbox-hint {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: block;
+            margin: 0;
+            padding: 6px 14px;
+            border: 1px solid var(--gray-500);
+            background: rgba(0, 0, 0, 0.9);
+            color: var(--white);
+            font-size: 12px;
+            line-height: 1.5;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            z-index: 20002;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+        }
+
+        .lightbox .lightbox-info .lightbox-hint.show {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.2s ease;
+        }
+
+        @media (max-width: 768px) {
+            .lightbox .lightbox-info .lightbox-hint {
+                top: 70px;
+                max-width: calc(100vw - 40px);
+                white-space: normal;
+                text-align: center;
+            }
         }
 
         /* ===== 响应式 ===== */
@@ -669,12 +733,12 @@
             <span class="nav-icon" aria-hidden="true"></span>
         </button>
         <div class="lightbox-content">
-            <div class="item-image" id="lightboxImage" style="min-width: 400px; min-height: 300px; display: flex; align-items: center; justify-content: center; font-size: 80px;">
-            </div>
+            <div class="lightbox-frame" id="lightboxImage"></div>
             <div class="lightbox-info">
                 <h3 id="lightboxTitle"></h3>
                 <p id="lightboxDesc"></p>
                 <p class="lightbox-counter" id="lightboxCounter" aria-live="polite"></p>
+                <p class="lightbox-hint" id="lightboxHint" role="status" aria-live="polite"></p>
             </div>
         </div>
     </div>
@@ -804,12 +868,19 @@
         const lightboxTitle = document.getElementById('lightboxTitle');
         const lightboxDesc = document.getElementById('lightboxDesc');
         const lightboxCounter = document.getElementById('lightboxCounter');
+        const lightboxHint = document.getElementById('lightboxHint');
         const lightboxClose = document.getElementById('lightboxClose');
         const lightboxPrev = document.getElementById('lightboxPrev');
         const lightboxNext = document.getElementById('lightboxNext');
 
         let lightboxIndex = -1;
         let lightboxVisible = [];
+        let boundaryConfirm = null;
+        let boundaryTimer = null;
+        let hintTextTimer = null;
+        let scrollLockPaddingRight = null;
+        let wheelDelta = 0;
+        let wheelTimer = null;
 
         function visibleGalleryIndices() {
             const out = [];
@@ -837,7 +908,7 @@
             lightboxIndex = index;
             // 用 <picture> 输出，浏览器不支持 WebP 时自动回退到 JPEG/PNG
             const source = item.webp ? `<source srcset="${item.webp}" type="image/webp">` : '';
-            lightboxImage.innerHTML = `<picture>${source}<img src="${item.image}" alt="${item.title}" style="max-width:100%; max-height:80vh; display:block; border:1px solid var(--gray-600); background:var(--gray-800);"></picture>`;
+            lightboxImage.innerHTML = `<picture>${source}<img src="${item.image}" alt="${item.title}"></picture>`;
             lightboxTitle.textContent = item.title;
             lightboxDesc.textContent = item.desc || '';
 
@@ -850,15 +921,109 @@
             }
         }
 
+        function clearBoundaryConfirm() {
+            boundaryConfirm = null;
+            if (boundaryTimer) {
+                clearTimeout(boundaryTimer);
+                boundaryTimer = null;
+            }
+            lightboxHint.classList.remove('show');
+            if (hintTextTimer) clearTimeout(hintTextTimer);
+            hintTextTimer = setTimeout(function () {
+                lightboxHint.textContent = '';
+                hintTextTimer = null;
+            }, 250);
+        }
+
+        function showBoundaryHint(dir) {
+            if (hintTextTimer) {
+                clearTimeout(hintTextTimer);
+                hintTextTimer = null;
+            }
+            if (boundaryTimer) clearTimeout(boundaryTimer);
+            boundaryConfirm = dir;
+            lightboxHint.textContent = dir === 'prev'
+                ? '目前是第一张，再次点击切换至最后一张'
+                : '目前是最后一张，再次点击返回至第一张';
+            lightboxHint.classList.add('show');
+            boundaryTimer = setTimeout(function () {
+                boundaryTimer = null;
+                clearBoundaryConfirm();
+            }, 5000);
+        }
+
         function stepLightbox(delta) {
             if (!lightbox.classList.contains('open') || !lightboxVisible.length) return;
             let pos = lightboxVisible.indexOf(lightboxIndex);
             if (pos < 0) pos = 0;
-            pos = (pos + delta + lightboxVisible.length) % lightboxVisible.length;
-            renderLightbox(lightboxVisible[pos]);
+
+            const dir = delta < 0 ? 'prev' : 'next';
+            const atStart = dir === 'prev' && pos === 0;
+            const atEnd = dir === 'next' && pos === lightboxVisible.length - 1;
+
+            if (atStart || atEnd) {
+                if (boundaryConfirm === dir) {
+                    clearBoundaryConfirm();
+                    renderLightbox(lightboxVisible[(pos + delta + lightboxVisible.length) % lightboxVisible.length]);
+                } else {
+                    showBoundaryHint(dir);
+                }
+                return;
+            }
+
+            clearBoundaryConfirm();
+            renderLightbox(lightboxVisible[(pos + delta + lightboxVisible.length) % lightboxVisible.length]);
+        }
+
+        function lockPageScroll() {
+            if (document.documentElement.classList.contains('lightbox-open')) return;
+            const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+            scrollLockPaddingRight = document.body.style.paddingRight;
+            if (scrollbarWidth > 0) {
+                document.body.style.paddingRight = scrollbarWidth + 'px';
+            }
+            document.documentElement.classList.add('lightbox-open');
+        }
+
+        function unlockPageScroll() {
+            if (!document.documentElement.classList.contains('lightbox-open')) return;
+            document.documentElement.classList.remove('lightbox-open');
+            if (scrollLockPaddingRight !== null) {
+                document.body.style.paddingRight = scrollLockPaddingRight;
+                scrollLockPaddingRight = null;
+            }
+        }
+
+        function resetWheelNavigation() {
+            if (wheelTimer) {
+                clearTimeout(wheelTimer);
+                wheelTimer = null;
+            }
+            wheelDelta = 0;
+        }
+
+        function onLightboxWheel(e) {
+            e.preventDefault();
+            if (!lightbox.classList.contains('open')) return;
+
+            const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+            wheelDelta += e.deltaY * unit;
+
+            if (wheelTimer) clearTimeout(wheelTimer);
+            wheelTimer = setTimeout(function () {
+                wheelTimer = null;
+                const delta = wheelDelta;
+                wheelDelta = 0;
+                if (!lightbox.classList.contains('open')) return;
+                if (Math.abs(delta) < 20) return;
+                stepLightbox(delta > 0 ? 1 : -1);
+            }, 140);
         }
 
         function closeLightbox() {
+            clearBoundaryConfirm();
+            resetWheelNavigation();
+            unlockPageScroll();
             lightbox.classList.remove('open');
         }
 
@@ -873,6 +1038,9 @@
                 if (lightboxVisible.indexOf(index) === -1) {
                     lightboxVisible = [index];
                 }
+                clearBoundaryConfirm();
+                resetWheelNavigation();
+                lockPageScroll();
                 renderLightbox(index);
                 lightbox.classList.add('open');
             });
@@ -891,6 +1059,8 @@
         lightbox.addEventListener('click', (e) => {
             if (e.target === lightbox) closeLightbox();
         });
+
+        lightbox.addEventListener('wheel', onLightboxWheel, { passive: false });
 
         document.addEventListener('keydown', (e) => {
             if (!lightbox.classList.contains('open')) return;
