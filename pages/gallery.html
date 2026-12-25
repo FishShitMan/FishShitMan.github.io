@@ -511,6 +511,7 @@
             }
 
             .lightbox .lightbox-nav {
+                top: var(--lightbox-nav-top, 50%);
                 width: 80px;
                 height: 80px;
             }
@@ -901,6 +902,17 @@
             }
         }
 
+        function positionLightboxNav() {
+            if (!window.matchMedia('(max-width: 768px)').matches || !lightboxTitle.textContent) {
+                lightbox.style.removeProperty('--lightbox-nav-top');
+                return;
+            }
+            const titleRect = lightboxTitle.getBoundingClientRect();
+            const boxRect = lightbox.getBoundingClientRect();
+            const centerY = titleRect.top + titleRect.height / 2 - boxRect.top;
+            lightbox.style.setProperty('--lightbox-nav-top', centerY + 'px');
+        }
+
         function renderLightbox(index) {
             const item = galleryItems[index];
             if (!item) return;
@@ -919,6 +931,8 @@
                 preloadLightbox(lightboxVisible[(pos + 1) % lightboxVisible.length]);
                 preloadLightbox(lightboxVisible[(pos - 1 + lightboxVisible.length) % lightboxVisible.length]);
             }
+
+            positionLightboxNav();
         }
 
         function clearBoundaryConfirm() {
@@ -1061,6 +1075,8 @@
         });
 
         lightbox.addEventListener('wheel', onLightboxWheel, { passive: false });
+
+        window.addEventListener('resize', positionLightboxNav);
 
         document.addEventListener('keydown', (e) => {
             if (!lightbox.classList.contains('open')) return;
